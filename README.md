@@ -7,10 +7,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Maxproto/zsh-bm/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Maxproto/zsh-bm/ci.yml?branch=main&label=tests&style=flat-square" alt="Tests"></a>
+  <a href="https://github.com/Maxproto/zsh-bm/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/Maxproto/zsh-bm/ci.yml?branch=main&label=tests%20on%20macOS%20and%20Linux&style=flat-square" alt="Tests on macOS and Linux"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="License: GPL-3.0"></a>
-  <img src="https://img.shields.io/badge/zsh-5.5%2B-8957e5?style=flat-square" alt="zsh 5.5 or later">
-  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux-lightgrey?style=flat-square" alt="macOS and Linux">
+  <a href="#install"><img src="https://img.shields.io/badge/zsh-5.5%2B-8957e5?style=flat-square" alt="zsh 5.5 or later"></a>
 </p>
 
 <p align="center">
@@ -37,30 +36,8 @@
 ## Install
 
 zsh-bm needs zsh 5.5 or later and [fzf](https://github.com/junegunn/fzf#installation).
-
-<details open>
-<summary><b>Zim</b></summary>
-
-<br>
-
-Add this line to `~/.zimrc`, then run `zimfw install`:
-
-```zsh
-zmodule Maxproto/zsh-bm
-```
-
-If <kbd>Ctrl</kbd>+<kbd>P</kbd> then searches the history instead: with
-`zsh-history-substring-search` installed, Zim's `input` module takes the key
-when the first prompt appears. Hand it back in `~/.zshrc`, below the line that
-loads Zim:
-
-```zsh
-autoload -Uz add-zsh-hook
-bm-rebind() { bindkey '^P' bm-cd; add-zsh-hook -d precmd bm-rebind }
-add-zsh-hook precmd bm-rebind
-```
-
-</details>
+It is an ordinary zsh plugin: install it with the plugin manager you already
+use, or with none.
 
 <details>
 <summary><b>Oh My Zsh</b></summary>
@@ -72,6 +49,19 @@ git clone https://github.com/Maxproto/zsh-bm ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/
 ```
 
 Then add `zsh-bm` to the `plugins=(...)` list in `~/.zshrc`.
+
+</details>
+
+<details>
+<summary><b>Zim</b></summary>
+
+<br>
+
+Add this line to the end of `~/.zimrc`, then run `zimfw install`:
+
+```zsh
+zmodule Maxproto/zsh-bm
+```
 
 </details>
 
@@ -169,9 +159,13 @@ The two keys are ordinary widgets, `bm-cd` and `bm-insert`. Once the plugin is
 loaded, `bindkey` can move them:
 
 ```zsh
-bindkey '^G' bm-cd                 # Ctrl+G jumps instead
+bindkey '^Xb' bm-cd                # Ctrl+X, then B, jumps instead
 bindkey '^P' up-line-or-history    # and Ctrl+P is history again
 ```
+
+Lines like these always win. Other plugins do not: when a framework binds keys
+of its own once the shell has started, as Zim does to give
+<kbd>Ctrl</kbd>+<kbd>P</kbd> to its history search, bm takes its two keys back.
 
 The lists are fzf, so the colors and key bindings in your `FZF_DEFAULT_OPTS`
 apply to them as well.
