@@ -1,4 +1,4 @@
-name: CI
+name: Tests
 
 on:
   push:
@@ -30,3 +30,13 @@ jobs:
       - run: zsh --version && fzf --version && tmux -V
       - run: zsh -f tests/unit.zsh
       - run: zsh -f tests/e2e.zsh
+
+  # The oldest zsh that the plugin supports. Its image has neither fzf nor
+  # tmux, so the unit tests are all that run there.
+  oldest-zsh:
+    name: test (zsh 5.5)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker run --rm --user "$(id -u)" --volume "$PWD:/zsh-bm:ro" zshusers/zsh:5.5 zsh -f /zsh-bm/tests/unit.zsh

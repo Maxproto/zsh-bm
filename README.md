@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://github.com/Maxproto/zsh-bm/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Maxproto/zsh-bm/ci.yml?branch=main&label=tests&style=flat-square" alt="Tests"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="License: GPL-3.0"></a>
-  <img src="https://img.shields.io/badge/zsh-5.3%2B-8957e5?style=flat-square" alt="zsh 5.3 or later">
+  <img src="https://img.shields.io/badge/zsh-5.5%2B-8957e5?style=flat-square" alt="zsh 5.5 or later">
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux-lightgrey?style=flat-square" alt="macOS and Linux">
 </p>
 
@@ -36,7 +36,7 @@
 
 ## Install
 
-zsh-bm needs zsh 5.3 or later and [fzf](https://github.com/junegunn/fzf#installation).
+zsh-bm needs zsh 5.5 or later and [fzf](https://github.com/junegunn/fzf#installation).
 
 <details open>
 <summary><b>Zim</b></summary>
