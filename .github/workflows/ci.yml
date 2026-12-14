@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        # ubuntu-24.04 is there for its older fzf (0.44).
+        os: [ubuntu-latest, ubuntu-24.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install zsh, fzf and tmux
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then
+            brew install fzf tmux
+          else
+            sudo apt-get update
+            sudo apt-get install -y zsh fzf tmux
+          fi
+      - run: zsh --version && fzf --version && tmux -V
+      - run: zsh -f tests/unit.zsh
+      - run: zsh -f tests/e2e.zsh
