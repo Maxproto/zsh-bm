@@ -21,8 +21,20 @@ ready() { [[ -o noclobber ]] && print -n ready || print -n in-a-widget }
 PS1="\$(ready)> "
 precmd() { print -r -- $? >| ~/.status; print -r -- $(( ++prompts )) >| ~/.prompts }
 [[ -n $TEST_BOOKMARKS ]] && BM_BOOKMARKS_FILE=$TEST_BOOKMARKS  # set, not exported
+# As Zim does it: a hook that is set up before the plugin loads, binds keys
+# when the first prompt comes up, and is gone. The widget it binds types "taken".
+if [[ -n $TEST_TAKER ]]; then
+  taken() { LBUFFER+=taken }
+  zle -N taken
+  taker() {
+    bindkey "^P" taken; bindkey "^O" taken; : >| ~/.taker-ran
+    precmd_functions=(${precmd_functions:#taker})
+  }
+  precmd_functions+=(taker)
+fi
 source "$TEST_PLUGIN"
 [[ -n $TEST_VI ]] && bindkey -v
+[[ -n $TEST_GIVEN_AWAY ]] && bindkey "^P" up-line-or-history
 ' > $HOME/.zshrc
 
 # The sockets are kept in the sandbox: tmux leaves them behind.
@@ -372,5 +384,26 @@ is 'ctrl-o works in vi insert mode' "$(result)" $notes
 text 'print -r -- '; key Escape; key C-o; await 9/9; text 'my notes'; await 1/9; key Enter; gone 1/9
 text 'A >| ~/out'; key Enter; prompt
 is '... and in vi command mode, where it inserts after the cursor' "$(result)" $notes
+
+# A hook that binds both keys when the first prompt comes up, as Zim's does
+# with Ctrl+P: the keys are bm's again before anything can be typed.
+start TEST_TAKER=1
+seed $all
+holds 'a hook of another plugin ran at the first prompt' [ -e $HOME/.taker-ran ]
+key C-p; await 6/6; text playground; await 1/6; key Enter; prompt
+run 'pwd >| ~/out'
+is '... and ctrl-p is still the bookmarks' "$(result)" $icloud
+text 'print -r -- '; key C-o; await 9/9; text 'my notes'; await 1/9; key Enter; gone 1/9
+text ' >| ~/out'; key Enter; prompt
+is '... and so is ctrl-o' "$(result)" $notes
+
+# Not so a key that ~/.zshrc gave away after the plugin was loaded.
+start TEST_TAKER=1 TEST_GIVEN_AWAY=1
+seed $all
+text 'print -r -- '; key C-p; text ' >| ~/out'; key Enter; prompt
+is 'a key that was given away in ~/.zshrc is left to the hook' "$(result)" taken
+text 'print -r -- '; key C-o; await 9/9; text 'my notes'; await 1/9; key Enter; gone 1/9
+text ' >| ~/out'; key Enter; prompt
+is '... while the other key is still the bookmarks' "$(result)" $notes
 
 summary e2e

@@ -199,10 +199,41 @@ _bm_insert() {
 zle -N bm-cd _bm_cd
 zle -N bm-insert _bm_insert
 
+# Zim, for one, binds keys when the first prompt comes up, after every plugin
+# and ~/.zshrc, and Ctrl+P goes to its history search. So that bm keeps its
+# keys, the first hook to run at that prompt notes which of the two are still
+# bm's (a bindkey line in ~/.zshrc may have given one away), and the last hook
+# binds those again. Then both hooks are gone.
+_bm_keys_save() {
+  emulate -L zsh
+  local keymap key
+  # One line per key that is bm's: <keymap> "<key>" <widget>
+  _bm_keys=(${(M)${(f)"$(
+    for keymap in emacs viins vicmd; do
+      for key in '^P' '^O'; do
+        print -rn -- "$keymap "
+        bindkey -M $keymap $key
+      done
+    done
+  )"}:#* bm-(cd|insert)})
+}
+_bm_keys_restore() {
+  emulate -L zsh
+  local line
+  for line in $_bm_keys; do
+    bindkey -M ${(Q)${(z)line}}
+  done
+  precmd_functions=(${precmd_functions:#_bm_keys_(save|restore)})
+  unset _bm_keys
+  unfunction _bm_keys_save _bm_keys_restore
+}
+
 () {
+  emulate -L zsh
   local keymap
   for keymap in emacs viins vicmd; do
     bindkey -M $keymap '^P' bm-cd
     bindkey -M $keymap '^O' bm-insert
   done
+  precmd_functions=(_bm_keys_save ${precmd_functions:#_bm_keys_(save|restore)} _bm_keys_restore)
 }

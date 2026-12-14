@@ -282,21 +282,91 @@ for opts in '' 'noclobber extendedglob' \
   ) || fail "[$opts] the suite did not run to its end"
 done
 
-# Loading: the key bindings are set, and nothing else is left lying around.
+# Loading, and the first prompt after it.
+# loaded <zsh code>: run the code in a new shell, with the plugin's path as $1.
+# In there, "first_prompt" does what zsh does when the first prompt comes up:
+# it runs the precmd hooks, going by a copy of their list. "keys" prints what
+# Ctrl+P and Ctrl+O are bound to.
+loaded() {
+  LC_ALL=C zsh -f -c '
+    zmodload zsh/zle zsh/parameter zsh/zleparameter
+    first_prompt() {
+      emulate -L zsh
+      local hook
+      for hook in $precmd_functions; do (( $+functions[$hook] )) && $hook; done
+    }
+    keys() {
+      emulate -L zsh
+      local keymap
+      for keymap in emacs viins vicmd; do
+        print -r -- $keymap $(bindkey -M $keymap "^P") $(bindkey -M $keymap "^O")
+      done
+    }
+    '$1 zsh $plugin 2>&1
+}
+all_keys=('emacs "^P" bm-cd "^O" bm-insert' 'viins "^P" bm-cd "^O" bm-insert' 'vicmd "^P" bm-cd "^O" bm-insert')
+
+# The keys are bound, and once the first prompt is up, nothing is left lying
+# around but the commands.
 rm -f $bookmarks
-loaded=$(LC_ALL=C zsh -f -c '
-  zmodload zsh/zle zsh/parameter zsh/zleparameter
-  before=(${(k)parameters} before functions_before) functions_before=(${(k)functions})
+is 'loading sets the keys, and two hooks that are gone after the first prompt' "$(loaded '
+  before=(${(k)parameters} before functions_before precmd_functions) functions_before=(${(k)functions})
   source $1; source $1
   bm list; cd $HOME/plain && bm add . >/dev/null; bm help >/dev/null; bm frob 2>/dev/null
   print -r -- ${(o)${(k)parameters}:|before}
   print -r -- ${(o)${(k)functions}:|functions_before}
-  for keymap in emacs viins vicmd; do bindkey -M $keymap "^P"; bindkey -M $keymap "^O"; done
-' zsh $plugin 2>&1)
-is 'loading defines two parameters, seven functions and the keys' "$loaded" \
+  print -r -- hooks: $precmd_functions
+  keys
+  first_prompt
+  print -r -- ${(o)${(k)parameters}:|before}
+  print -r -- ${(o)${(k)functions}:|functions_before}
+  print -r -- hooks: $precmd_functions
+  keys
+')" \
+  'BM_BOOKMARKS_FILE _bm_plugin' \
+  '_bm_cd _bm_delete _bm_insert _bm_keys_restore _bm_keys_save _bm_pick _bm_rows _bm_zle_pick bm' \
+  'hooks: _bm_keys_save _bm_keys_restore' $all_keys \
   'BM_BOOKMARKS_FILE _bm_plugin' \
   '_bm_cd _bm_delete _bm_insert _bm_pick _bm_rows _bm_zle_pick bm' \
-  '"^P" bm-cd' '"^O" bm-insert' '"^P" bm-cd' '"^O" bm-insert' '"^P" bm-cd' '"^O" bm-insert'
+  'hooks:' $all_keys
+
+# What Zim does: a hook that was set up before the plugin loaded binds keys of
+# its own when the first prompt comes up.
+is 'the keys that a hook takes at the first prompt are bound again' "$(loaded '
+  taker() { bindkey "^P" up-line-or-history; bindkey -M viins "^O" overwrite-mode; bindkey -M vicmd "^P" up-history }
+  precmd_functions=(taker)
+  source $1
+  print -r -- hooks: $precmd_functions
+  first_prompt
+  print -r -- hooks: $precmd_functions
+  keys
+')" 'hooks: _bm_keys_save taker _bm_keys_restore' 'hooks: taker' $all_keys
+is '... but not a key that was given away after loading, as by a line in ~/.zshrc' "$(loaded '
+  taker() { bindkey "^P" up-line-or-history; bindkey "^O" overwrite-mode }
+  precmd_functions=(taker)
+  source $1
+  bindkey "^P" down-line-or-history
+  first_prompt
+  keys
+')" 'emacs "^P" up-line-or-history "^O" bm-insert' $all_keys[2,3]
+is '... and keys that were swapped after loading stay swapped' "$(loaded '
+  taker() { bindkey "^P" up-line-or-history; bindkey "^O" overwrite-mode }
+  precmd_functions=(taker)
+  source $1
+  bindkey "^P" bm-insert; bindkey "^O" bm-cd
+  first_prompt
+  keys
+')" 'emacs "^P" bm-insert "^O" bm-cd' $all_keys[2,3]
+is '... in a shell with hostile options, where the plugin was sourced twice' "$(loaded '
+  setopt ksharrays shwordsplit nounset globsubst warncreateglobal noclobber extendedglob
+  taker() { bindkey "^P" up-line-or-history }
+  precmd_functions=(taker)
+  () { source "$1"; source "$1" } "$1"
+  print -r -- hooks: "${precmd_functions[@]}"
+  first_prompt
+  print -r -- hooks: "${precmd_functions[@]}"
+  keys
+')" 'hooks: _bm_keys_save taker _bm_keys_restore' 'hooks: taker' $all_keys
 is 'run as a script with nothing to do, the plugin is silent' "$(zsh -f $plugin 2>&1)"
 # Loaded through a symlink (a package manager's "current version", say), the
 # plugin remembers that path: the real one may be gone after an upgrade.
