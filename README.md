@@ -39,7 +39,6 @@
 [zoxide](https://github.com/ajeetdsouza/zoxide) learns the directories you
 visit and guesses the one you mean. zsh-bm holds only the paths you add, files
 as well as directories, in a plain text file you can read and edit by hand.
-They do different jobs, and nothing stops you from using both :)
 
 ## Install
 
