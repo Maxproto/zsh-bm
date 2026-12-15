@@ -9,14 +9,15 @@
 <p align="center">
   <a href="https://github.com/Maxproto/zsh-bm/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/Maxproto/zsh-bm/ci.yml?branch=main&label=tests%20on%20macOS%20and%20Linux&style=flat-square" alt="Tests on macOS and Linux"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="License: GPL-3.0"></a>
-  <a href="#install"><img src="https://img.shields.io/badge/zsh-5.5%2B-8957e5?style=flat-square" alt="zsh 5.5 or later"></a>
+  <a href="https://www.zsh.org/"><img src="https://img.shields.io/badge/shell-zsh-8957e5?style=flat-square" alt="Shell: zsh"></a>
 </p>
 
 <p align="center">
   <a href="#install">Install</a> •
   <a href="#usage">Usage</a> •
   <a href="#keys">Keys</a> •
-  <a href="#configuration">Configuration</a>
+  <a href="#configuration">Configuration</a> •
+  <a href="#contributing">Contributing</a>
 </p>
 
 <p align="center">
@@ -29,13 +30,14 @@
   <kbd>Ctrl</kbd>+<kbd>O</kbd> drops bookmarks into the command you are typing.
 - **Any path.** Spaces, quotes, `~`, non-ASCII names: a bookmark is one whole
   line, and it is quoted whenever it lands on the command line.
-- **No stale entries.** Every bookmark shows what it is: `d` a directory, `f`
-  a file, `?` gone. <kbd>Ctrl</kbd>+<kbd>X</kbd> removes one on the spot.
+- **No stale entries.** A bookmark whose path is gone is marked `?`, and
+  <kbd>Ctrl</kbd>+<kbd>X</kbd> removes it on the spot.
 - **Small.** One file of plain zsh. It needs only fzf, and no setup.
 
 ## Install
 
-zsh-bm needs zsh 5.5 or later and [fzf](https://github.com/junegunn/fzf#installation).
+zsh-bm needs [zsh](https://www.zsh.org/) and [fzf](https://github.com/junegunn/fzf#installation).
+Install it in one of these ways, then open a new shell.
 
 <details>
 <summary><b>Oh My Zsh</b></summary>
@@ -91,36 +93,25 @@ echo 'source ~/.zsh/zsh-bm/zsh-bm.plugin.zsh' >> ~/.zshrc
 
 </details>
 
-Open a new shell and bookmark something:
-
-```zsh
-bm add .             # the directory you are in
-bm add ~/notes.md    # files work too
-```
-
-From now on, <kbd>Ctrl</kbd>+<kbd>P</kbd> takes you there from anywhere.
-
 ## Usage
 
 | Command | What it does |
 | --- | --- |
-| `bm add <path>...` | Bookmark directories and files. |
-| `bm list [-f\|-d]` | List the bookmarks, each with its mark. |
+| `bm add <path>...` | Bookmark directories and files. `bm add .` bookmarks the directory you are in. |
+| `bm list [-f\|-d]` | List the bookmarks. |
 | `bm select [-f\|-d]` | Pick bookmarks from the list and print them, one per line. |
 | `bm query [-f\|-d] <pattern>` | Print the bookmark that contains `<pattern>`. The list opens only if several do. |
 | `bm edit` | Open the bookmarks file in `$EDITOR`. |
 | `bm help` | Show a summary. |
 
-`-f` keeps to files, `-d` to directories. `select` and `query` print plain
-paths, so they slot into other commands:
+`-f` shows files only, `-d` directories only.
 
-```zsh
-vim "$(bm select -f)"          # one bookmark
-vim ${(f)"$(bm select -f)"}    # several, picked with Tab
-cd "$(bm query -d dotfiles)"
-```
+`select` and `query` print a bookmark, so that another command can use it:
 
-When nothing is picked, or nothing matches, they print nothing and fail.
+| Example | What happens |
+| --- | --- |
+| `vim "$(bm select -f)"` | You pick a bookmarked file from the list, and vim opens it. |
+| `cd "$(bm query -d dotfiles)"` | You go to the bookmarked directory that has `dotfiles` in its path. |
 
 ## Keys
 
@@ -131,40 +122,40 @@ When nothing is picked, or nothing matches, they print nothing and fail.
 | <kbd>Tab</kbd> | in a list | Pick more than one, with <kbd>Ctrl</kbd>+<kbd>O</kbd> and `bm select`. |
 | <kbd>Ctrl</kbd>+<kbd>X</kbd> | in a list | Remove the highlighted bookmark. The list stays open. |
 
-Every row starts with a mark: `d` for a directory, `f` for a file, `?` for a
-path that no longer exists. Marks are only ever shown. The bookmarks file holds
-nothing but paths, and nothing but paths comes out of `bm select`, `bm query`,
-and `bm list` when its output goes to a pipe or a file.
-<kbd>Ctrl</kbd>+<kbd>P</kbd> lists directories only, so it leaves the marks out.
+<kbd>Ctrl</kbd>+<kbd>O</kbd>, `bm list` and `bm select` put a mark in front of
+every bookmark:
+
+| Mark | The bookmark is |
+| :---: | --- |
+| `d` | a directory |
+| `f` | a file |
+| `?` | gone: its path no longer exists |
 
 ## Configuration
 
-There is one setting. Bookmarks live in `~/.bookmarks`, one absolute path per
-line. To keep them somewhere else, set `BM_BOOKMARKS_FILE` in `~/.zshrc`:
+Bookmarks are kept in `~/.bookmarks`, one path per line. To keep them somewhere
+else, set `BM_BOOKMARKS_FILE` in `~/.zshrc`:
 
 ```zsh
 BM_BOOKMARKS_FILE=~/.config/bookmarks
 ```
 
-The two keys are ordinary widgets, `bm-cd` and `bm-insert`. Once the plugin is
-loaded, `bindkey` can move them:
+## Contributing
 
-```zsh
-bindkey '^Xb' bm-cd                # Ctrl+X, then B, jumps instead
-bindkey '^P' up-line-or-history    # and Ctrl+P is history again
-```
+Something does not work for you?
+[Open an issue](https://github.com/Maxproto/zsh-bm/issues/new), or send a
+[pull request](https://github.com/Maxproto/zsh-bm/pulls) if you have the fix.
+Both are welcome.
 
-The lists are fzf, so the colors and key bindings in your `FZF_DEFAULT_OPTS`
-apply to them as well.
+Two scripts test the plugin. GitHub runs them on macOS and Linux for every pull
+request, and you can run them yourself:
 
-## Development
+| Command | What it tests | What it needs |
+| --- | --- | --- |
+| `zsh -f tests/unit.zsh` | Every `bm` command, with a stand-in for fzf. | zsh |
+| `zsh -f tests/e2e.zsh` | The keys and the lists: it starts a real zsh inside tmux and presses the keys. | zsh, fzf, tmux |
 
-```zsh
-zsh -f tests/unit.zsh
-zsh -f tests/e2e.zsh    # types into a real zsh inside tmux
-```
-
-Both run in a throwaway home directory.
+Both work in a temporary home directory, so your own bookmarks are safe.
 
 ## Credits
 
