@@ -77,7 +77,7 @@ zmodule Maxproto/zsh-bm
 | Antigen | `antigen bundle Maxproto/zsh-bm@main` |
 | zplug | `zplug "Maxproto/zsh-bm", at:main` |
 | Sheldon | `sheldon add zsh-bm --github Maxproto/zsh-bm` |
-| zgenom | `zgenom load Maxproto/zsh-bm` |
+| zgenom | `zgenom load Maxproto/zsh-bm`, then run `zgenom reset` |
 
 </details>
 
