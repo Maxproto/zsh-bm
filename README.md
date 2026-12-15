@@ -40,6 +40,18 @@ zsh-bm needs [zsh](https://www.zsh.org/) and [fzf](https://github.com/junegunn/f
 Install it in one of these ways, then open a new shell.
 
 <details>
+<summary><b>Homebrew</b></summary>
+
+<br>
+
+```zsh
+brew install maxproto/tap/zsh-bm
+echo "source $(brew --prefix)/share/zsh-bm/zsh-bm.plugin.zsh" >> ~/.zshrc
+```
+
+</details>
+
+<details>
 <summary><b>Oh My Zsh</b></summary>
 
 <br>
@@ -78,18 +90,6 @@ zmodule Maxproto/zsh-bm
 | zplug | `zplug "Maxproto/zsh-bm", at:main` |
 | Sheldon | `sheldon add zsh-bm --github Maxproto/zsh-bm` |
 | zgenom | `zgenom load Maxproto/zsh-bm`, then run `zgenom reset` |
-
-</details>
-
-<details>
-<summary><b>Homebrew</b></summary>
-
-<br>
-
-```zsh
-brew install maxproto/tap/zsh-bm
-echo "source $(brew --prefix)/share/zsh-bm/zsh-bm.plugin.zsh" >> ~/.zshrc
-```
 
 </details>
 
