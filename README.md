@@ -36,8 +36,6 @@
 ## Install
 
 zsh-bm needs zsh 5.5 or later and [fzf](https://github.com/junegunn/fzf#installation).
-It is an ordinary zsh plugin: install it with the plugin manager you already
-use, or with none.
 
 <details>
 <summary><b>Oh My Zsh</b></summary>
@@ -133,18 +131,11 @@ When nothing is picked, or nothing matches, they print nothing and fail.
 | <kbd>Tab</kbd> | in a list | Pick more than one, with <kbd>Ctrl</kbd>+<kbd>O</kbd> and `bm select`. |
 | <kbd>Ctrl</kbd>+<kbd>X</kbd> | in a list | Remove the highlighted bookmark. The list stays open. |
 
-The lists mark every bookmark:
-
-| Mark | The bookmark is |
-| :---: | --- |
-| `d` | a directory |
-| `f` | a file |
-| `?` | a path that no longer exists, for <kbd>Ctrl</kbd>+<kbd>X</kbd> to clear away |
-
-Marks are only ever shown. The bookmarks file holds nothing but paths, and
-nothing but paths comes out of `bm select`, `bm query`, and `bm list` when its
-output goes to a pipe or a file. <kbd>Ctrl</kbd>+<kbd>P</kbd> lists directories
-only, so it leaves the marks out.
+Every row starts with a mark: `d` for a directory, `f` for a file, `?` for a
+path that no longer exists. Marks are only ever shown. The bookmarks file holds
+nothing but paths, and nothing but paths comes out of `bm select`, `bm query`,
+and `bm list` when its output goes to a pipe or a file.
+<kbd>Ctrl</kbd>+<kbd>P</kbd> lists directories only, so it leaves the marks out.
 
 ## Configuration
 
@@ -162,10 +153,6 @@ loaded, `bindkey` can move them:
 bindkey '^Xb' bm-cd                # Ctrl+X, then B, jumps instead
 bindkey '^P' up-line-or-history    # and Ctrl+P is history again
 ```
-
-Lines like these always win. Other plugins do not: when a framework binds keys
-of its own once the shell has started, as Zim does to give
-<kbd>Ctrl</kbd>+<kbd>P</kbd> to its history search, bm takes its two keys back.
 
 The lists are fzf, so the colors and key bindings in your `FZF_DEFAULT_OPTS`
 apply to them as well.
