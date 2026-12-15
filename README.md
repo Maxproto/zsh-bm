@@ -37,7 +37,7 @@
 ## Why not zoxide?
 
 [zoxide](https://github.com/ajeetdsouza/zoxide) learns the directories you
-visit and guesses the one you mean. zsh-bm holds only the paths you add, files
+visit and guesses the one you mean. <b>zsh-bm</b> holds only the paths you add, files
 as well as directories, in a plain text file you can read and edit by hand.
 
 ## Install
