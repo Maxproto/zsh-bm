@@ -5,14 +5,13 @@
 
 source ${0:A:h}/helper.zsh
 
-# A stand-in for fzf. It records its arguments, environment, default options
-# and input, prints the input lines picked by the sed script in $FAKE_PICK, and
-# exits with $FAKE_STATUS.
+# A stand-in for fzf. It records its arguments, environment and input, prints
+# the input lines picked by the sed script in $FAKE_PICK, and exits with
+# $FAKE_STATUS.
 mkdir $sandbox/bin
 print -r -- '#!/bin/sh
 printf "%s\n" "$@" > "$HOME/fzf.args"
 env > "$HOME/fzf.env"
-printf "%s\n" "$FZF_DEFAULT_OPTS" > "$HOME/fzf.opts"
 cat > "$HOME/fzf.input"
 sed -n "${FAKE_PICK:-d}" "$HOME/fzf.input"
 exit "${FAKE_STATUS:-0}"' > $sandbox/bin/fzf
@@ -231,7 +230,8 @@ suite() {
   # The user's own fzf options are between them and fzf.
   FZF_DEFAULT_OPTS='--exact --prompt="my marks> "' FAKE_PICK=1p \
     check 'select with fzf options of the user' 0 bm select -- $icloud
-  is "$what ... which reach fzf as they are" "$(<$HOME/fzf.opts)" '--exact --prompt="my marks> "'
+  is "$what ... which reach fzf as they are" "$(grep '^FZF_DEFAULT_OPTS=' $HOME/fzf.env)" \
+    'FZF_DEFAULT_OPTS=--exact --prompt="my marks> "'
   FAKE_STATUS=130 check 'select, cancelled' 130 bm select --
   FAKE_STATUS=1 check 'select, nothing chosen' 1 bm select --
 

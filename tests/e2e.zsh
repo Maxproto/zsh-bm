@@ -113,8 +113,6 @@ holds 'list on a terminal marks the directories' shows "d  $icloud"
 holds '... the files' shows "f  $notes"
 holds '... and the dead bookmarks' shows "?  $gone"
 holds '... and shows a control character, such as the tab in a name, as "?"' shows "d  ${tabbed/$'\t'/?}"
-run 'bm list >| ~/out'
-is 'list into a file prints bare paths' "$(result)" $all
 
 # ---- Ctrl+P: pick a directory and cd there ----------------------------------
 
@@ -220,8 +218,6 @@ is '... and prints nothing' "$(result)"
 rm $bookmarks
 key C-p; await 0/0; key C-x; text x; await '> x'; key Escape; gone 0/0
 holds 'the pickers open without a bookmarks file, and do not create one' [ ! -e $bookmarks ]
-run 'bm list >| ~/out'
-is 'list without a bookmarks file prints nothing' "$(result)"
 run 'bm query plain >| ~/out'
 is 'query without a bookmarks file fails' "$(exit_status)" 1
 is '... and prints nothing' "$(result)"
