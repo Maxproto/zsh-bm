@@ -82,6 +82,18 @@ zmodule Maxproto/zsh-bm
 </details>
 
 <details>
+<summary><b>Homebrew</b></summary>
+
+<br>
+
+```zsh
+brew install maxproto/tap/zsh-bm
+echo "source $(brew --prefix)/share/zsh-bm/zsh-bm.plugin.zsh" >> ~/.zshrc
+```
+
+</details>
+
+<details>
 <summary><b>No plugin manager</b></summary>
 
 <br>
