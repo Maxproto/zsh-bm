@@ -3,6 +3,8 @@ name: Tests
 on:
   push:
     branches: [main]
+    # The README and its pictures: nothing there to test.
+    paths-ignore: [README.md, '.github/*.*']
   pull_request:
 
 permissions:
