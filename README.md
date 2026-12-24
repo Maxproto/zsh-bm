@@ -14,7 +14,7 @@ them into a command with [fzf](https://github.com/junegunn/fzf).
 
 [Install](#install) • [Usage](#usage) • [Configuration](#configuration) • [Contributing](#contributing)
 
-<img src=".github/demo.gif" width="784" alt="A terminal session: Ctrl+O lists every bookmark beside a preview of the highlighted one, here the code of a file. Ctrl+X removes a bookmark whose path is gone, and Tab picks two files that are then inserted into the command line, quoted. After that, bm add . bookmarks the current directory, and Ctrl+P jumps to a bookmarked directory, with a preview of what is in it.">
+<img src=".github/demo.webp" width="832" alt="An animated demo. Ctrl+O lists the bookmarks beside a preview of the highlighted one, and Enter drops its path into the command being typed. Ctrl+O, then Tab picks more than one. The preview is on by default; with BM_PREVIEW=hidden in ~/.zshrc it goes away, and the list takes the whole width. bm add . bookmarks the current directory. Ctrl+P jumps to a bookmarked directory.">
 
 </div>
 
