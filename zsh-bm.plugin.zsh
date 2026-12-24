@@ -67,7 +67,7 @@ _bm_pick() {
   rows=$(_bm_rows $filter) || return 2
   # The preview takes up half of the width, so long paths are wrapped. An fzf
   # older than 0.54 cannot do that: it shows the end of the path (--keep-right).
-  command fzf --wrap --version &> /dev/null && set -- "$@" --wrap
+  [[ $(command fzf --version 2> /dev/null) == (0.<54->|<1->.)* ]] && set -- "$@" --wrap
   # The list opens below the command line, as fzf's own Ctrl+T does. The preview
   # goes where $BM_PREVIEW says, if the user has set that.
   out=$(

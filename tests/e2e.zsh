@@ -300,7 +300,7 @@ for name in $names; do
   holds 'the preview shows every name in a directory' await $name
 done
 # An fzf older than 0.54 cannot wrap the list: it shows the end of a long path.
-fzf --wrap --version &> /dev/null && long=$notes || long='playground/my notes.md'
+[[ $(fzf --version) == (0.<54->|<1->.)* ]] && long=$notes || long='playground/my notes.md'
 holds '... and a long path beside it is wrapped' list_shows $long
 key Down
 holds '... the text of a file' await 'text of a file'

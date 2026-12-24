@@ -7,10 +7,10 @@ source ${0:A:h}/helper.zsh
 
 # A stand-in for fzf. It records its arguments, environment and input, prints
 # the input lines picked by the sed script in $FAKE_PICK, and exits with
-# $FAKE_STATUS. Asked whether it knows --wrap, it exits with $FAKE_OLD.
+# $FAKE_STATUS. Asked for its version, it prints $FAKE_VERSION.
 mkdir $sandbox/bin
 print -r -- '#!/bin/sh
-[ "$*" = "--wrap --version" ] && exit "${FAKE_OLD:-0}"
+[ "$*" = "--version" ] && echo "$FAKE_VERSION" && exit
 printf "%s\n" "$@" > "$HOME/fzf.args"
 env > "$HOME/fzf.env"
 cat > "$HOME/fzf.input"
@@ -46,7 +46,7 @@ rows() {
 }
 
 suite() {
-  local what="[${opts:-default options}]" p
+  local what="[${opts:-default options}]" p version wraps
   local -a batch left fzf_args fzf_env
   rm -rf $bookmarks $HOME/real $HOME/link $HOME/elsewhere $HOME/near $HOME/far $HOME/x
   cd $HOME
@@ -224,10 +224,12 @@ suite() {
   holds "$what the list opens below the command line, as fzf's own Ctrl+T does" \
     [ ${fzf_args[(Ie)--height=40%]} -gt 0 -a ${fzf_args[(Ie)--reverse]} -gt 0 ]
   holds "$what fzf itself is run, not an alias of that name" [ "$(<$HOME/fzf.args)" != aliased ]
-  FAKE_OLD=2 FAKE_PICK=1p check 'select with an fzf that cannot wrap the list' 0 bm select -- $icloud
-  fzf_args=("${(@f)$(<$HOME/fzf.args)}")
-  holds "$what ... which is told to show the end of a long path instead" \
-    [ ${fzf_args[(Ie)--wrap]} -eq 0 -a ${fzf_args[(Ie)--keep-right]} -gt 0 ]
+  holds "$what fzf is told to show the end of a path that it cannot wrap" [ ${fzf_args[(Ie)--keep-right]} -gt 0 ]
+  # An fzf older than 0.54 does not know --wrap, and would not start with it.
+  for version wraps in '0.44.1 (debian)' 0 '0.53.0 (c4a9ccd)' 0 '0.54.0 (3664899)' 1 0.100.0 1 1.0.0 1; do
+    FAKE_VERSION=$version FAKE_PICK=1p check "select with fzf $version" 0 bm select -- $icloud
+    is "$what ... which is given --wrap only if it knows that" "$(grep -cx -e --wrap $HOME/fzf.args)" $wraps
+  done
   FAKE_PICK=2p check 'select -d' 0 bm select -d -- $odd
   is "$what select -d gives fzf the directories" "$(<$HOME/fzf.input)" "${(@f)$(rows $dirs)}"
   FAKE_PICK=2p check 'select -f' 0 bm select -f -- $file
