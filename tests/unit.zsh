@@ -7,9 +7,10 @@ source ${0:A:h}/helper.zsh
 
 # A stand-in for fzf. It records its arguments, environment and input, prints
 # the input lines picked by the sed script in $FAKE_PICK, and exits with
-# $FAKE_STATUS.
+# $FAKE_STATUS. Asked whether it knows --wrap, it exits with $FAKE_OLD.
 mkdir $sandbox/bin
 print -r -- '#!/bin/sh
+[ "$*" = "--wrap --version" ] && exit "${FAKE_OLD:-0}"
 printf "%s\n" "$@" > "$HOME/fzf.args"
 env > "$HOME/fzf.env"
 cat > "$HOME/fzf.input"
@@ -223,6 +224,10 @@ suite() {
   holds "$what the list opens below the command line, as fzf's own Ctrl+T does" \
     [ ${fzf_args[(Ie)--height=40%]} -gt 0 -a ${fzf_args[(Ie)--reverse]} -gt 0 ]
   holds "$what fzf itself is run, not an alias of that name" [ "$(<$HOME/fzf.args)" != aliased ]
+  FAKE_OLD=2 FAKE_PICK=1p check 'select with an fzf that cannot wrap the list' 0 bm select -- $icloud
+  fzf_args=("${(@f)$(<$HOME/fzf.args)}")
+  holds "$what ... which is told to show the end of a long path instead" \
+    [ ${fzf_args[(Ie)--wrap]} -eq 0 -a ${fzf_args[(Ie)--keep-right]} -gt 0 ]
   FAKE_PICK=2p check 'select -d' 0 bm select -d -- $odd
   is "$what select -d gives fzf the directories" "$(<$HOME/fzf.input)" "${(@f)$(rows $dirs)}"
   FAKE_PICK=2p check 'select -f' 0 bm select -f -- $file
@@ -282,6 +287,39 @@ for opts in '' 'noclobber extendedglob' \
   ) || fail "[$opts] the suite did not run to its end"
 done
 
+# What fzf runs for its preview: the plugin as a script, once more. These
+# stand-ins for bat fail, as if it were not installed, unless $FAKE_BAT has
+# their name. Then they print their name, their arguments and their input.
+for tool in bat batcat; do
+  print -r -- '#!/bin/sh
+[ "${0##*/}" = "$FAKE_BAT" ] && printf "%s\n" "$FAKE_BAT" "$@" && cat' > $sandbox/bin/$tool
+  chmod +x $sandbox/bin/$tool
+done
+# preview <path>: what a preview of 10 columns shows for it, without the colors.
+preview() {
+  COLUMNS=200 FZF_PREVIEW_COLUMNS=10 zsh -f $plugin preview "$(rows $1)" 2>&1 |
+    sed $'s/\e\\[[0-9;]*m//g'
+}
+for p in $HOME/preview/${^dirs:t}; do
+  mkdir -p $p/sub; : > $p/.about
+  print -r -- $'first line\n\tand $HOME' > $p/file
+  is "preview of the directory ${(q+)p:t}: the names in it" "$(preview $p)" .about file sub/
+  is '... and of a file in there: its text' "$(preview $p/file)" 'first line' $'\tand $HOME'
+done
+p=$HOME/preview/plain/file
+for tool in bat batcat; do
+  is "... highlighted by $tool, if that is installed" "$(FAKE_BAT=$tool preview $p)" \
+    $tool -pp --color=always --file-name=$p 'first line' $'\tand $HOME'
+done
+print -rn -- ${(l:1000000::x:)} > $p
+out=$(preview $p)
+is '... only its start, even if it is all one line' $#out 20000
+if (( EUID )); then
+  chmod 000 $p
+  is '... or why it cannot be read' "${"$(preview $p)"##*: }" 'Permission denied'
+fi
+is 'preview of a dead bookmark' "$(preview $gone)" 'no longer exists'
+
 # Loading, and the first prompt after it.
 # loaded <zsh code>: run the code in a new shell, with the plugin's path as $1.
 # In there, "first_prompt" does what zsh does when the first prompt comes up:
@@ -324,10 +362,10 @@ is 'loading sets the keys, and two hooks that are gone after the first prompt' "
   keys
 ')" \
   'BM_BOOKMARKS_FILE _bm_plugin' \
-  '_bm_cd _bm_delete _bm_insert _bm_keys_restore _bm_keys_save _bm_pick _bm_rows _bm_zle_pick bm' \
+  '_bm_cd _bm_delete _bm_insert _bm_keys_restore _bm_keys_save _bm_pick _bm_preview _bm_rows _bm_zle_pick bm' \
   'hooks: _bm_keys_save _bm_keys_restore' $all_keys \
   'BM_BOOKMARKS_FILE _bm_plugin' \
-  '_bm_cd _bm_delete _bm_insert _bm_pick _bm_rows _bm_zle_pick bm' \
+  '_bm_cd _bm_delete _bm_insert _bm_pick _bm_preview _bm_rows _bm_zle_pick bm' \
   'hooks:' $all_keys
 
 # What Zim does: a hook that was set up before the plugin loaded binds keys of

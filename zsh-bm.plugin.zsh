@@ -3,17 +3,6 @@
 #
 # Copyright (C) 2026 Maxproto
 # SPDX-License-Identifier: GPL-3.0-only
-#
-# This program is free software: you can redistribute it and/or modify it
-# under the terms of the GNU General Public License as published by the Free
-# Software Foundation, version 3.
-#
-# This program is distributed in the hope that it will be useful, but WITHOUT
-# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-# FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
-#
-# You should have received a copy of the GNU General Public License along with
-# this program. If not, see <https://www.gnu.org/licenses/>.
 
 # A bookmark is one whole line of $BM_BOOKMARKS_FILE. No path is ever split on
 # whitespace, and every path that goes onto the command line is quoted.
@@ -46,15 +35,27 @@ _bm_delete() {
   (( $lines[(Ie)$p] )) && print -rC1 -- "${(@)lines:#$p}" >| $BM_BOOKMARKS_FILE
 }
 
-# fzf runs the commands of its execute and reload actions in a new shell, which
-# knows none of these functions. So those commands run this file as a script:
-#   zsh -f <this file> rows [-d|-f]
-#   zsh -f <this file> delete <row>
+# Show what the bookmark in the given row holds: the names in a directory, or the
+# start of a file, highlighted if bat is there (Debian and Ubuntu call it batcat).
+_bm_preview() {
+  local p=${1#*$'\t'}
+  if [[ -d $p ]]; then
+    # On its own, ls would fill the width of the terminal, not of the preview.
+    COLUMNS=$FZF_PREVIEW_COLUMNS ls -ACp --color=always -- $p
+  elif [[ -e $p ]]; then
+    # A limit in bytes, not lines: fzf hangs while it wraps a line of many MB.
+    local -a args=(-pp --color=always --file-name=$p)
+    head -c 20000 -- $p | { bat $args || batcat $args || cat; } 2> /dev/null
+  else
+    print 'no longer exists'
+  fi
+}
+
+# fzf runs its preview, and the commands of its execute and reload actions, in a
+# new shell that knows none of these functions. So they run this file as a script:
+#   zsh -f <this file> rows|delete|preview [argument]
 if [[ $ZSH_EVAL_CONTEXT == toplevel ]]; then
-  case $1 in
-    rows) _bm_rows $2 ;;
-    delete) _bm_delete $2 ;;
-  esac
+  [[ -z $1 ]] || _bm_$1 $2
   return
 fi
 
@@ -64,11 +65,16 @@ _bm_pick() {
   local filter=$1 rows out
   # When the bookmarks cannot be read, fail the way fzf fails: with status 2.
   rows=$(_bm_rows $filter) || return 2
-  # The list opens below the command line, as fzf's own Ctrl+T does.
+  # The preview takes up half of the width, so long paths are wrapped. An fzf
+  # older than 0.54 cannot do that: it shows the end of the path (--keep-right).
+  command fzf --wrap --version &> /dev/null && set -- "$@" --wrap
+  # The list opens below the command line, as fzf's own Ctrl+T does. The preview
+  # goes where $BM_PREVIEW says, if the user has set that.
   out=$(
     print -rC1 -- ${(f)rows} |
       BM_BOOKMARKS_FILE=$BM_BOOKMARKS_FILE _bm_plugin=$_bm_plugin \
-      command fzf --height=40% --reverse --delimiter='\t' --nth=2.. --tabstop=3 \
+      command fzf --height=40% --reverse --delimiter='\t' --nth=2.. --tabstop=3 --keep-right \
+        --preview='zsh -f "$_bm_plugin" preview {}' --preview-window=wrap,$BM_PREVIEW \
         --bind='ctrl-x:execute-silent(zsh -f "$_bm_plugin" delete {})+reload(zsh -f "$_bm_plugin" rows '$filter')' \
         "${@:2}"
   ) || return
@@ -147,7 +153,8 @@ keys:
   ctrl-x   in any list: remove the highlighted bookmark
 
 marks: d directory, f file, ? no longer exists
-bookmarks are kept one path per line in $BM_BOOKMARKS_FILE (default ~/.bookmarks)' ;;
+bookmarks are kept one path per line in $BM_BOOKMARKS_FILE (default ~/.bookmarks)
+the preview is where $BM_PREVIEW says: right (default), left, up, down or hidden' ;;
     *)
       print -ru2 -- "bm: invalid usage, see 'bm help'"
       return 2 ;;
@@ -206,23 +213,18 @@ zle -N bm-insert _bm_insert
 # binds those again. Then both hooks are gone.
 _bm_keys_save() {
   emulate -L zsh
-  local keymap key
-  # One line per key that is bm's: <keymap> "<key>" <widget>
+  local keymap
+  # Each is the command that binds a key: bindkey -M <keymap> "<key>" <widget>
   _bm_keys=(${(M)${(f)"$(
     for keymap in emacs viins vicmd; do
-      for key in '^P' '^O'; do
-        print -rn -- "$keymap "
-        bindkey -M $keymap $key
-      done
+      bindkey -LM $keymap '^P'
+      bindkey -LM $keymap '^O'
     done
   )"}:#* bm-(cd|insert)})
 }
 _bm_keys_restore() {
   emulate -L zsh
-  local line
-  for line in $_bm_keys; do
-    bindkey -M ${(Q)${(z)line}}
-  done
+  eval ${(F)_bm_keys}
   precmd_functions=(${precmd_functions:#_bm_keys_(save|restore)})
   unset _bm_keys
   unfunction _bm_keys_save _bm_keys_restore

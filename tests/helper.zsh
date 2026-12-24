@@ -11,7 +11,7 @@ trap 'rm -rf -- $sandbox' EXIT
 trap 'exit 130' INT TERM
 
 export HOME=$sandbox/home
-unset BM_BOOKMARKS_FILE FZF_DEFAULT_OPTS FZF_DEFAULT_OPTS_FILE FZF_DEFAULT_COMMAND
+unset BM_BOOKMARKS_FILE BM_PREVIEW FZF_DEFAULT_OPTS FZF_DEFAULT_OPTS_FILE FZF_DEFAULT_COMMAND
 # The paths below are not all ASCII: use a UTF-8 locale, whatever the caller has.
 locale -a | grep -qix 'en_US\.utf-\{0,1\}8' && export LC_ALL=en_US.UTF-8 || export LC_ALL=C.UTF-8
 bookmarks=$HOME/.bookmarks

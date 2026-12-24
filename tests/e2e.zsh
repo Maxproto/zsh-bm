@@ -47,6 +47,7 @@ print 'set -g default-terminal screen-256color' > $sandbox/tmux.conf
 # fzf runs the Ctrl+X command with $SHELL, so that is /bin/sh unless given.
 # It matches what is typed literally here (--exact): with fuzzy matching, the
 # counts awaited below would depend on the random name of the sandbox.
+# The terminal is wide enough for whole paths in the half beside the preview.
 start() {
   [[ -n $socket ]] && tmux kill-server
   socket=$sandbox/tmux.$(( ++started ))
@@ -54,7 +55,7 @@ start() {
   prompts=0
   env -i HOME=$HOME ZDOTDIR=$HOME PATH=$PATH TERM=xterm-256color LC_ALL=$LC_ALL SHELL=/bin/sh \
     FZF_DEFAULT_OPTS=--exact TEST_PLUGIN=$plugin "$@" \
-    tmux -u -S $socket -f $sandbox/tmux.conf new-session -d -x 200 -y 50 -c $HOME zsh -d -i
+    tmux -u -S $socket -f $sandbox/tmux.conf new-session -d -x 300 -y 50 -c $HOME zsh -d -i
   prompt
 }
 
@@ -66,6 +67,14 @@ shows() { [[ $(screen) == *"$1"* ]] }
 once() {
   local -a lines=(${(M)${(f)"$(screen)"}:#*"$1"*})
   (( $#lines == 1 ))
+}
+
+# list_shows <path>: the list beside the preview shows all of it. Its lines are
+# joined, without their first two columns, without spaces and the wrap signs.
+list_shows() {
+  local -a lines=(${(f)"$(tmux capture-pane -p)"})
+  lines=(${${lines%%│*}#??})
+  [[ ${${(j::)lines}//[ ↳]/} == *${1// /}* ]]
 }
 
 # When the screen or the shell is not where a test expects it, every later
@@ -122,7 +131,7 @@ key C-p; await 6/6
 holds 'ctrl-p lists the directories' shows $unicode
 holds '... below the command line, which stays on the screen' shows 'ready> print kept >| ~/out'
 holds '... without the mark column' not shows "d  $HOME"
-holds '... and nothing else' not shows 'my notes.md'
+holds '... and nothing else' not shows 'playground/my notes.md'
 text playground; await 1/6
 key Enter; prompt
 key Enter; prompt  # the line that was being typed is back: run it
@@ -273,6 +282,50 @@ is 'query does not look at the marks' "$(exit_status)" 1
 text 'bm query playground >| ~/out'; key Enter; await 2/9; key C-x; await 1/8; key Enter; prompt
 is 'ctrl-x works in the query list' "$(<$bookmarks)" ${all:#$icloud}
 is '... which then goes on' "$(result)" $notes
+
+# ---- the preview ------------------------------------------------------------
+
+# In a terminal of 80 columns. That is enough for all these names in one line,
+# but the preview has only half of it: ls must go by that.
+names=({first,second,third,fourth,fifth,sixth}-name)
+mkdir $HOME/shown
+touch $HOME/shown/${^names}
+print "text of a file ${(l:30::-:)} and its end" > $file
+seed $HOME/shown $file $gone $notes
+start
+tmux resize-window -x 80 -y 40
+run clear
+key C-o; await 4/4
+for name in $names; do
+  holds 'the preview shows every name in a directory' await $name
+done
+# An fzf older than 0.54 cannot wrap the list: it shows the end of a long path.
+fzf --wrap --version &> /dev/null && long=$notes || long='playground/my notes.md'
+holds '... and a long path beside it is wrapped' list_shows $long
+key Down
+holds '... the text of a file' await 'text of a file'
+holds '... to the end of a long line' shows 'and its end'
+key Down
+holds '... and that a bookmark is dead' await 'no longer exists'
+key C-x; await 3/3
+holds '... until ctrl-x has removed it' gone 'no longer exists'
+key Escape; gone 3/3
+key C-p; await 1/1
+holds 'ctrl-p has the preview too' await $names[1]
+key Escape; gone 1/1
+
+# Without a preview on its right, the list has room for this path in one line.
+run 'BM_PREVIEW=down'
+key C-o; await 3/3
+holds 'BM_PREVIEW=down puts the preview below the list' shows "f  $file"
+holds '... where it shows the same' await $names[1]
+key Escape; gone 3/3
+run 'BM_PREVIEW=hidden'
+key C-o; await 3/3
+holds 'BM_PREVIEW=hidden turns the preview off' shows "f  $file"
+key Down; key Down; key Up; key Up; await 3/3
+holds '... and it stays off' not shows $names[1]
+key Escape; gone 3/3
 
 # ---- variations -------------------------------------------------------------
 
