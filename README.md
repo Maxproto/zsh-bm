@@ -14,7 +14,7 @@ them into a command with [fzf](https://github.com/junegunn/fzf).
 
 [Install](#install) • [Usage](#usage) • [Configuration](#configuration) • [Contributing](#contributing)
 
-<img src=".github/demo.webp" width="832" alt="An animated demo. Ctrl+O lists the bookmarks beside a preview of the highlighted one, and Enter drops its path into the command being typed. Ctrl+O, then Tab picks more than one. The preview is on by default; with BM_PREVIEW=hidden in ~/.zshrc it goes away, and the list takes the whole width. bm add . bookmarks the current directory. Ctrl+P jumps to a bookmarked directory.">
+<img src=".github/demo.webp" width="832" alt="An animated demo. bm add . bookmarks the current directory. Ctrl+P lists the bookmarked directories beside a preview of the highlighted one, and Enter jumps there. bm add todo.md bookmarks a file. Ctrl+O lists files and directories, and Enter drops the highlighted one into the command being typed. Ctrl+O, then Tab picks more than one. Ctrl+O or Ctrl+P, then Ctrl+X removes a bookmark, also a stale one, which is marked with a question mark. The preview is on by default; with BM_PREVIEW=hidden in ~/.zshrc it goes away, and the list takes the whole width.">
 
 </div>
 
@@ -43,8 +43,8 @@ quoted.
 </td><td valign="top">
 
 **No stale entries**<br>
-A bookmark whose path is gone is marked `?`, and <kbd>Ctrl+X</kbd> removes it
-on the spot.
+A bookmark whose path is gone is marked `?`. <kbd>Ctrl+X</kbd> removes it on the
+spot, and any other bookmark too.
 
 </td></tr>
 <tr><td valign="top">
@@ -146,8 +146,8 @@ echo 'source ~/.zsh/zsh-bm/zsh-bm.plugin.zsh' >> ~/.zshrc
 
 | Key | Where | What it does |
 | --- | --- | --- |
-| <kbd>Ctrl+P</kbd> | at the prompt | Pick a bookmarked directory and `cd` to it. |
-| <kbd>Ctrl+O</kbd> | at the prompt | Pick bookmarks and insert them at the cursor, quoted. |
+| <kbd>Ctrl+P</kbd> | at the prompt | Pick a bookmarked directory and `cd` to it. Only directories are listed. |
+| <kbd>Ctrl+O</kbd> | at the prompt | Pick bookmarked files and directories, and insert them at the cursor, quoted. |
 | <kbd>Tab</kbd> | in a list | Pick more than one, with <kbd>Ctrl+O</kbd> and `bm select`. |
 | <kbd>Ctrl+X</kbd> | in a list | Remove the highlighted bookmark. The list stays open. |
 | <kbd>Shift+↑</kbd> <kbd>Shift+↓</kbd> | in a list | Scroll the preview. The mouse wheel does it too. |
@@ -158,7 +158,7 @@ The mark in front of a bookmark says what it is:
 | :---: | --- |
 | `d` | a directory |
 | `f` | a file |
-| `?` | gone: its path no longer exists |
+| `?` | stale: its path no longer exists |
 
 ### Commands
 
