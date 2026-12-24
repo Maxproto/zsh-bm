@@ -20,9 +20,8 @@ them into a command with [fzf](https://github.com/junegunn/fzf).
 
 ## Features
 
-<!-- One tbody per row: GitHub shades every second row of a body. -->
 <table>
-<tbody><tr><td width="50%" valign="top">
+<tr><td width="50%" valign="top">
 
 **Two keys**<br>
 <kbd>Ctrl+P</kbd> jumps to a bookmarked directory. <kbd>Ctrl+O</kbd> drops
@@ -34,8 +33,8 @@ bookmarks into the command you are typing.
 Look into a bookmark before you pick it: the names in a directory, the text of
 a file.
 
-</td></tr></tbody>
-<tbody><tr><td valign="top">
+</td></tr>
+<tr><td valign="top">
 
 **Any path**<br>
 Spaces, quotes, `~`, non-ASCII names: whatever lands on the command line is
@@ -47,8 +46,8 @@ quoted.
 A bookmark whose path is gone is marked `?`, and <kbd>Ctrl+X</kbd> removes it
 on the spot.
 
-</td></tr></tbody>
-<tbody><tr><td valign="top">
+</td></tr>
+<tr><td valign="top">
 
 **Plain text**<br>
 One path per line in `~/.bookmarks`. It goes into your dotfiles like any other
@@ -59,7 +58,7 @@ file.
 **Small**<br>
 One file of plain zsh, about 240 lines. It needs only fzf, and no setup.
 
-</td></tr></tbody>
+</td></tr>
 </table>
 
 ## Why not zoxide?
