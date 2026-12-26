@@ -12,7 +12,7 @@ them into a command with [fzf](https://github.com/junegunn/fzf).
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square)](LICENSE)
 [![Shell: zsh](https://img.shields.io/badge/shell-zsh-8957e5?style=flat-square)](https://www.zsh.org/)
 
-[Install](#install) • [Usage](#usage) • [Configuration](#configuration) • [Contributing](#contributing)
+[Install and update](#install-and-update) • [Usage](#usage) • [Configuration](#configuration) • [Contributing](#contributing)
 
 <img src=".github/demo.webp" width="832" alt="An animated demo. bm add . bookmarks the current directory. Ctrl+P lists the bookmarked directories beside a preview of the highlighted one, and Enter jumps there. bm add todo.md bookmarks a file. Ctrl+O lists files and directories, and Enter drops the highlighted one into the command being typed. Ctrl+O, then Tab picks more than one. Ctrl+O or Ctrl+P, then Ctrl+X removes a bookmark, also a stale one, which is marked with a question mark. The preview is on by default; with BM_PREVIEW=hidden in ~/.zshrc it goes away, and the list takes the whole width.">
 
@@ -67,21 +67,30 @@ One file of plain zsh, about 240 lines. It needs only fzf, and no setup.
 visit and guesses the one you mean. <b>zsh-bm</b> holds only the paths you add, files
 as well as directories, in a plain text file you can read and edit by hand.
 
-## Install
+## Install and update
 
 zsh-bm needs [zsh](https://www.zsh.org/) and [fzf](https://github.com/junegunn/fzf#installation).
 If you have [bat](https://github.com/sharkdp/bat) too, the preview shows files in color.
 
-Install zsh-bm in one of these ways, then open a new shell.
+Install zsh-bm in one of these ways. After installing or updating, open a new
+shell. An update keeps your bookmarks and settings.
 
 <details open>
 <summary><b>Homebrew</b></summary>
 
 <br>
 
+To install:
+
 ```zsh
 brew install maxproto/tap/zsh-bm
 echo "source $(brew --prefix)/share/zsh-bm/zsh-bm.plugin.zsh" >> ~/.zshrc
+```
+
+To update:
+
+```zsh
+brew upgrade zsh-bm
 ```
 
 </details>
@@ -91,11 +100,19 @@ echo "source $(brew --prefix)/share/zsh-bm/zsh-bm.plugin.zsh" >> ~/.zshrc
 
 <br>
 
+To install:
+
 ```zsh
 git clone https://github.com/Maxproto/zsh-bm ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-bm
 ```
 
 Then add `zsh-bm` to the `plugins=(...)` list in `~/.zshrc`.
+
+To update:
+
+```zsh
+git -C ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-bm pull
+```
 
 </details>
 
@@ -104,10 +121,16 @@ Then add `zsh-bm` to the `plugins=(...)` list in `~/.zshrc`.
 
 <br>
 
-Add this line to the end of `~/.zimrc`, then run `zimfw install`:
+To install, add this line to the end of `~/.zimrc`, then run `zimfw install`:
 
 ```zsh
 zmodule Maxproto/zsh-bm
+```
+
+To update:
+
+```zsh
+zimfw update
 ```
 
 </details>
@@ -117,14 +140,14 @@ zmodule Maxproto/zsh-bm
 
 <br>
 
-| Manager | |
-| --- | --- |
-| Antidote | `Maxproto/zsh-bm` in `~/.zsh_plugins.txt` |
-| Zinit | `zinit light Maxproto/zsh-bm` |
-| Antigen | `antigen bundle Maxproto/zsh-bm@main` |
-| zplug | `zplug "Maxproto/zsh-bm", at:main` |
-| Sheldon | `sheldon add zsh-bm --github Maxproto/zsh-bm` |
-| zgenom | `zgenom load Maxproto/zsh-bm`, then run `zgenom reset` |
+| Manager | Install | Update |
+| --- | --- | --- |
+| Antidote | `Maxproto/zsh-bm` in `~/.zsh_plugins.txt` | `antidote update` |
+| Zinit | `zinit light Maxproto/zsh-bm` | `zinit update Maxproto/zsh-bm` |
+| Antigen | `antigen bundle Maxproto/zsh-bm@main` | `antigen update` |
+| zplug | `zplug "Maxproto/zsh-bm", at:main` | `zplug update` |
+| Sheldon | `sheldon add zsh-bm --github Maxproto/zsh-bm` | `sheldon lock --update` |
+| zgenom | `zgenom load Maxproto/zsh-bm`, then run `zgenom reset` | `zgenom update` |
 
 </details>
 
@@ -133,9 +156,17 @@ zmodule Maxproto/zsh-bm
 
 <br>
 
+To install:
+
 ```zsh
 git clone https://github.com/Maxproto/zsh-bm ~/.zsh/zsh-bm
 echo 'source ~/.zsh/zsh-bm/zsh-bm.plugin.zsh' >> ~/.zshrc
+```
+
+To update:
+
+```zsh
+git -C ~/.zsh/zsh-bm pull
 ```
 
 </details>
