@@ -62,19 +62,21 @@ fi
 # Pick bookmarks with fzf and print the chosen paths, one per line.
 # Usage: _bm_pick <-d|-f|''> [fzf option ...]
 _bm_pick() {
-  local filter=$1 rows out
+  local filter=$1 rows out version
   # When the bookmarks cannot be read, fail the way fzf fails: with status 2.
   rows=$(_bm_rows $filter) || return 2
-  # The preview takes up half of the width, so long paths are wrapped. An fzf
-  # older than 0.54 cannot do that: it shows the end of the path (--keep-right).
-  [[ $(command fzf --version 2> /dev/null) == (0.<54->|<1->.)* ]] && set -- "$@" --wrap
+  # The preview takes up half of the width, so long paths are wrapped. fzf can
+  # do that since 0.54; since 0.21 it can at least show the end of a path.
+  version=$(command fzf --version 2> /dev/null)
+  [[ $version == (0.<21->|<1->.)* ]] && set -- "$@" --keep-right
+  [[ $version == (0.<54->|<1->.)* ]] && set -- "$@" --wrap
   # The list opens below the command line, as fzf's own Ctrl+T does. The preview
-  # goes where $BM_PREVIEW says, if the user has set that.
+  # goes where $BM_PREVIEW says; before 0.27, fzf wanted ":" in there, not ",".
   out=$(
     print -rC1 -- ${(f)rows} |
       BM_BOOKMARKS_FILE=$BM_BOOKMARKS_FILE _bm_plugin=$_bm_plugin \
-      command fzf --height=40% --reverse --delimiter='\t' --nth=2.. --tabstop=3 --keep-right \
-        --preview='zsh -f "$_bm_plugin" preview {}' --preview-window=wrap,$BM_PREVIEW \
+      command fzf --height=40% --reverse --delimiter='\t' --nth=2.. --tabstop=3 \
+        --preview='zsh -f "$_bm_plugin" preview {}' --preview-window=wrap:${BM_PREVIEW//,/:} \
         --bind='ctrl-x:execute-silent(zsh -f "$_bm_plugin" delete {})+reload(zsh -f "$_bm_plugin" rows '$filter')' \
         "${@:2}"
   ) || return

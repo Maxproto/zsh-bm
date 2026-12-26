@@ -45,7 +45,7 @@ rows() {
 }
 
 suite() {
-  local what="[${opts:-default options}]" p version wraps
+  local what="[${opts:-default options}]" p version knows
   local -a batch
   rm -rf $bookmarks $HOME/real $HOME/elsewhere $HOME/near $HOME/far $HOME/x
   cd $HOME
@@ -130,10 +130,14 @@ suite() {
     $icloud $tabbed $spaced
   is "$what select gives fzf every row, mark first" "$(<$HOME/fzf.input)" "${(@f)$(rows $all)}"
   FAKE_STATUS=130 check 'select, cancelled' 130 bm select --
-  # An fzf older than 0.54 does not know --wrap, and would not start with it.
-  for version wraps in '0.44.1 (debian)' 0 0.53.0 0 0.54.0 1 0.100.0 1 1.0.0 1; do
-    FAKE_VERSION=$version run bm select
-    is "$what fzf $version is given --wrap only if it knows that" "$(grep -cx -e --wrap $HOME/fzf.args)" $wraps
+  # fzf does not start with something it does not know: --keep-right is new in
+  # 0.21, "," in --preview-window (":" does the same) in 0.27, --wrap in 0.54.
+  for version knows in 0.20.0 '' '0.24.3 (debian)' --keep-right 0.53.0 --keep-right \
+      0.54.0 '--keep-right --wrap' 0.100.0 '--keep-right --wrap' 1.0.0 '--keep-right --wrap'; do
+    BM_PREVIEW=down,30%,sharp FAKE_VERSION=$version run bm select
+    is "$what fzf $version is given only what it knows" \
+      "$(grep -x -e '--preview-window=.*' -e --keep-right -e --wrap $HOME/fzf.args)" \
+      --preview-window=wrap:down:30%:sharp $=knows
   done
   FAKE_PICK=1p check 'query' 0 bm query -d play ground -- $icloud
   is "$what query gives fzf the filtered rows" "$(<$HOME/fzf.input)" "${(@f)$(rows $dirs)}"
